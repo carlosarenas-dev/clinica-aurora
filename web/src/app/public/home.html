@@ -1,0 +1,284 @@
+<div class="strip">
+  <div class="strip-in">
+    <span class="now" [class.open]="openNow().open">{{ openNow().text }}</span>
+    <span class="addr">{{ clinic()?.address }}</span>
+    <a routerLink="/panel/ingresar">Acceso del personal</a>
+  </div>
+</div>
+
+<header class="top">
+  <a class="brand" href="/" aria-label="Clínica Dental Aurora, inicio">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 4c-4 0-6 3-6 7 0 5 2 7 3 12 .6 3 1.4 5 3 5 2 0 2-4 3-7 .5-1.5 1.2-2 2-2h0c.8 0 1.5.5 2 2 1 3 1 7 3 7 1.6 0 2.4-2 3-5 1-5 3-7 3-12 0-4-2-7-6-7-3 0-4 2-7 2S12 4 9 4Z" /></svg>
+    <span>Aurora<small>clínica dental</small></span>
+  </a>
+  <button class="burger" type="button" (click)="menuOpen.set(!menuOpen())" [attr.aria-expanded]="menuOpen()" aria-controls="nav">Menú</button>
+  <nav id="nav" [class.open]="menuOpen()" (click)="menuOpen.set(false)">
+    <a href="#nosotros">Nosotros</a>
+    <a href="#tratamientos">Tratamientos</a>
+    <a href="#equipo">Equipo</a>
+    <a href="#primera-visita">Primera visita</a>
+    <a href="#contacto">Contacto</a>
+    <a class="btn gum sm" [href]="waLink()" target="_blank" rel="noopener">Agenda tu cita</a>
+  </nav>
+</header>
+
+<main>
+  <!-- ── Portada ── -->
+  <section class="hero">
+    <div class="hero-grid">
+    <div class="pitch">
+      <p class="kicker">Miraflores · desde 2012</p>
+      <h1><span class="ln-w"><span class="ln">Odontología</span></span> <em class="ln-w"><span class="ln">sin apuro.</span></em></h1>
+      <p class="lede">
+        Somos un consultorio chico a propósito: dos odontólogos, turnos de 45 minutos y un presupuesto por escrito
+        antes de empezar cualquier tratamiento. Nadie te va a vender lo que no necesitas.
+      </p>
+      <div class="cta">
+        <a class="btn gum" [href]="waLink()" target="_blank" rel="noopener">Agenda por WhatsApp</a>
+        <button class="btn ghost" type="button" (click)="openContact('cita')">Prefiero que me llamen</button>
+      </div>
+    </div>
+
+    <div class="hero-art">
+      <div class="arch deco" aria-hidden="true">
+        @for (t of arch; track t.i) {
+          <span class="tooth" [class.big]="t.big" [style.left.%]="t.x" [style.top.%]="t.y" [style.--rot]="t.rot + 'deg'" [style.--i]="t.i"></span>
+        }
+        <div class="center">
+          <small>Primera evaluación</small>
+          <strong>{{ consult() ? money(consult()!.price) : 'S/ 50.00' }}</strong>
+          <span>30 minutos, con odontograma<br />y presupuesto por escrito</span>
+        </div>
+      </div>
+      <ul class="ticks">
+        <li>Te atiende siempre el mismo odontólogo</li>
+        <li>Boleta o factura electrónica para tu seguro</li>
+        <li>Yape, Plin, tarjetas y efectivo</li>
+      </ul>
+    </div>
+    </div>
+
+    <ul class="facts" aria-label="Aurora en cifras">
+      @for (f of facts; track f.value) {
+        <li><strong [attr.data-count]="f.count" [attr.data-suffix]="f.suffix">{{ f.value }}</strong><span>{{ f.label }}</span></li>
+      }
+    </ul>
+  </section>
+
+  <!-- ── Nosotros ── -->
+  <section id="nosotros" class="about">
+    <header class="sec-head">
+      <span class="num">01</span>
+      <h2>Quiénes somos</h2>
+    </header>
+    <div class="about-grid">
+      <div class="letter" data-reveal>
+        <blockquote>
+          “Abrí Aurora porque me cansé de ver pacientes que salían de otros consultorios sin entender qué les habían hecho.”
+        </blockquote>
+        <p>
+          Lo que empezó como un consultorio de un solo sillón en Surquillo hoy es una clínica pequeña en Miraflores,
+          con el mismo criterio de entonces: explicar antes de tratar, no vender lo que no hace falta y atender a la hora
+          que dijimos.
+        </p>
+        <p>
+          Aquí no vas a encontrar paquetes de “sonrisa perfecta” ni promociones de temporada. Vas a encontrar una
+          evaluación honesta, un precio cerrado por escrito y a la misma persona en cada control.
+        </p>
+        <p class="sign">Dra. Valeria Rojas<span>fundadora</span></p>
+      </div>
+      <div class="timeline">
+      <span class="tl-line" aria-hidden="true"></span>
+      <ol data-reveal>
+        @for (t of timeline; track t.year) {
+          <li>
+            <span class="year">{{ t.year }}</span>
+            <div>
+              <h3>{{ t.title }}</h3>
+              <p>{{ t.text }}</p>
+            </div>
+          </li>
+        }
+      </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Tratamientos ── -->
+  <section id="tratamientos" class="menu">
+    <header class="sec-head">
+      <span class="num">02</span>
+      <h2>Tratamientos y precios</h2>
+      <p>Precios por sesión en soles, con IGV. Lo que veas aquí es lo que pagas; si hace falta algo más, te lo decimos antes.</p>
+    </header>
+    <div class="menu-cols" data-reveal>
+      @for (g of groups(); track g.title) {
+        <div class="menu-group">
+          <h3>{{ g.title }}</h3>
+          <ul>
+            @for (s of g.items; track s.id) {
+              <li>
+                <a [href]="waLink(s.name)" target="_blank" rel="noopener" [attr.aria-label]="'Consultar por WhatsApp sobre ' + s.name">
+                  <span class="line">
+                    <span class="name">{{ s.name }}</span>
+                    <span class="leader" aria-hidden="true"></span>
+                    <span class="price">{{ money(s.price) }}</span>
+                  </span>
+                  <span class="meta">
+                    @if (s.description) {
+                      {{ s.description }} ·
+                    }
+                    {{ s.durationMin }} min
+                  </span>
+                  <span class="go" aria-hidden="true">Consultar por WhatsApp →</span>
+                </a>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- ── Equipo ── -->
+  <section id="equipo" class="team">
+    <header class="sec-head">
+      <span class="num">03</span>
+      <h2>Quién te atiende</h2>
+      <p>Siempre el mismo odontólogo de principio a fin del tratamiento.</p>
+    </header>
+    <div class="doctors" data-reveal>
+      @for (d of dentists(); track d.id) {
+        <article class="doctor" [style.--c]="d.color">
+          <div class="mono" aria-hidden="true">{{ d.firstName[0] }}{{ d.lastName[0] }}</div>
+          <div>
+            <p class="spec">{{ d.specialty }}</p>
+            <h3>Dr{{ d.firstName.endsWith('a') ? 'a' : '' }}. {{ d.firstName }} {{ d.lastName }}</h3>
+            @if (d.license) {
+              <p class="lic">{{ d.license }}</p>
+            }
+            @if (d.bio) {
+              <p class="bio">{{ d.bio }}</p>
+            }
+          </div>
+        </article>
+      }
+    </div>
+    <ul class="support" data-reveal>
+      @for (p of support; track p.name) {
+        <li><strong>{{ p.name }}</strong> <span>{{ p.role }}</span> — {{ p.text }}</li>
+      }
+    </ul>
+  </section>
+
+  <!-- ── Primera visita ── -->
+  <section id="primera-visita" class="visit">
+    <header class="sec-head">
+      <span class="num">04</span>
+      <h2>Tu primera visita, minuto a minuto</h2>
+      <p>La consulta de evaluación dura media hora y cuesta {{ consult() ? money(consult()!.price) : 'S/ 50.00' }}.</p>
+    </header>
+    <ol class="steps" data-reveal>
+      @for (s of firstVisit; track s.at) {
+        <li>
+          <span class="at">{{ s.at }}</span>
+          <h3>{{ s.title }}</h3>
+          <p>{{ s.text }}</p>
+        </li>
+      }
+    </ol>
+    <div class="visit-cta" data-reveal>
+      <a class="btn gum" [href]="waLink('una evaluación')" target="_blank" rel="noopener">Agenda tu evaluación por WhatsApp</a>
+      <span>o llámanos al <a [href]="telHref()">{{ clinic()?.phone }}</a></span>
+    </div>
+  </section>
+
+  <!-- ── Preguntas ── -->
+  <section class="faq">
+    <header class="sec-head">
+      <span class="num">05</span>
+      <h2>Lo que nos preguntan seguido</h2>
+    </header>
+    <div class="faq-list" data-reveal>
+      @for (f of faq; track f.q) {
+        <details (toggle)="refreshScroll()">
+          <summary>{{ f.q }}</summary>
+          <p>{{ f.a }}</p>
+        </details>
+      }
+    </div>
+  </section>
+
+  <!-- ── Contacto ── -->
+  <section id="contacto" class="contact">
+    <header class="sec-head">
+      <span class="num">06</span>
+      <h2>Contáctanos</h2>
+      <p>Déjanos tus datos y recepción te llama para ofrecerte horarios. La hora se separa con el pago de la consulta.</p>
+    </header>
+    <div class="contact-grid" data-reveal>
+      <div class="contact-form">
+        <app-contact [preset]="contactTopic()" />
+      </div>
+      @if (clinic(); as c) {
+        <aside class="card">
+          <div class="map">
+            <iframe [src]="mapUrl" title="Mapa de ubicación de la clínica" loading="lazy"></iframe>
+          </div>
+          <div class="card-body">
+            <h3>{{ c.address }}</h3>
+            <p class="muted">Lima, Perú · <a [href]="mapLink" target="_blank" rel="noopener">Abrir en el mapa</a></p>
+            <table class="hours">
+              <caption>Horario de atención</caption>
+              <tbody>
+                @for (h of hours; track h.days) {
+                  <tr [class.today]="isToday(h)">
+                    <th scope="row">{{ h.days }}</th>
+                    <td>{{ h.from ? h.from + ' – ' + h.to : 'Cerrado' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+            <dl>
+              <div><dt>WhatsApp y llamadas</dt><dd><a [href]="telHref()">{{ c.phone }}</a></dd></div>
+              <div><dt>Correo</dt><dd><a [href]="'mailto:' + c.email">{{ c.email }}</a></dd></div>
+            </dl>
+          </div>
+        </aside>
+      }
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-brand">
+      <strong>Aurora</strong>
+      <p>Odontología general, endodoncia y ortodoncia en Miraflores.</p>
+    </div>
+    <div>
+      <h4>Visítanos</h4>
+      <p>{{ clinic()?.address }}<br />Lima, Perú</p>
+    </div>
+    <div>
+      <h4>La clínica</h4>
+      <a href="#nosotros">Nosotros</a>
+      <a href="#tratamientos">Precios</a>
+      <a href="#equipo">Equipo</a>
+    </div>
+    <div>
+      <h4>Pacientes</h4>
+      <a [href]="waLink()" target="_blank" rel="noopener">Agenda por WhatsApp</a>
+      <button type="button" class="linkish claim" (click)="openContact('reclamo')">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5z M8 9h8 M8 13h8 M8 17h5" /></svg>
+        Libro de Reclamaciones
+      </button>
+      <a routerLink="/panel/ingresar">Acceso del personal</a>
+    </div>
+  </div>
+  <p class="legal">© {{ year }} {{ clinic()?.legalName }} · RUC {{ clinic()?.ruc }}</p>
+</footer>
+
+<a class="wa-float" [href]="waLink()" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.3-.8-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9 0-1.4.7-2 1-2.3.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.7-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.2Z" /></svg>
+</a>

@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clínica Aurora: procesos, roles e inconsistencias</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e8ee);--soft:light-dark(#5a6070,#9aa1b2);--line:light-dark(#d9dce4,#2a2f3a);--card:light-dark(#ffffff,#161a22);--lane:light-dark(#f5f6f9,#141820);--red:light-dark(#c1121f,#ff5a63);--blue:light-dark(#0b4f8a,#6fb2f0);--redsoft:light-dark(#fbe9ea,#3a1518);--bluesoft:light-dark(#e6eef7,#13283d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Literata,Georgia,serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+main{max-width:1240px;margin:0 auto;padding:0 20px 80px}
+header.top{padding:48px 0 28px;border-bottom:1px solid var(--line)}
+h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;font-weight:700;margin:0 0 14px;max-width:20ch}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 10px;font-weight:700}
+h3{font-size:19px;margin:24px 0 6px}
+.lead{font-size:19px;max-width:68ch;margin:0}
+.muted{color:var(--soft)}
+nav.toc{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:6px;padding:10px 0;white-space:nowrap}
+nav.toc a{color:var(--ink);text-decoration:none;padding:8px 12px;border-radius:999px;font-size:15px;border:1px solid var(--line);flex:none}
+nav.toc a:hover,nav.toc a:focus-visible{border-color:var(--blue);color:var(--blue);outline:none}
+@media(max-width:900px){nav.toc{position:static}}
+section{padding:44px 0 8px;border-bottom:1px solid var(--line)}
+section>p{max-width:72ch}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin:26px 0 0}
+.sum div.g{border-top-color:light-dark(#1d6b35,#5fd38a)}.sum div{border-top:4px solid var(--ink);padding:10px 0 0}
+.sum b{display:block;font-size:40px;line-height:1;font-weight:700}
+.sum .r{border-color:var(--red)}.sum .r b{color:var(--red)}
+.sum span{font-size:15px}
+figure{margin:22px 0 10px}
+figure .scroll{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px}
+figure svg{display:block;width:100%;height:auto;min-width:880px;color:var(--ink);font-family:Literata,Georgia,serif}
+figcaption{font-size:15px;color:var(--soft);margin-top:8px;max-width:80ch}
+svg text{font-size:12px;fill:currentColor;paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+svg .n{fill:var(--card);stroke:currentColor;stroke-width:1.3}
+svg .lanebg{fill:var(--lane);stroke:var(--line)}
+svg .lanetitle{font-weight:700;font-size:13px}
+svg .ln{fill:none;stroke:currentColor;stroke-width:1.3}
+svg .dash{stroke-dasharray:5 4}
+svg .bad{color:var(--red)}
+svg .badn{fill:var(--redsoft);stroke:var(--red);stroke-width:1.6}
+svg .sysn{fill:var(--bluesoft);stroke:var(--blue);stroke-width:1.3}
+svg .badge circle{fill:var(--red);stroke:none}
+svg .badge text{fill:#fff;stroke:none;font-weight:700;font-size:11px}
+svg .bound{fill:none;stroke:currentColor;stroke-width:1.2}
+svg .it{font-style:italic}
+svg .strong{font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px;color:var(--soft);margin:6px 0 0;padding:0;list-style:none}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px;border:1.5px solid}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:16px 0}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--soft);font-weight:600}
+td.c,th.c{text-align:center}
+.y{color:var(--blue);font-weight:700}.no{color:var(--soft)}
+.issues{list-style:none;padding:0;margin:18px 0;display:grid;gap:14px}
+.issues li{display:grid;grid-template-columns:44px 1fr;gap:4px 14px;border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--card)}
+.issues .num{grid-row:span 3;width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:700}
+.issues.low .num{background:var(--soft)}
+.issues h4{margin:0;font-size:18px;line-height:1.3}
+.issues p{margin:0}
+.issues .fix{color:var(--blue)}
+.tag{display:inline-block;font-size:13px;border-radius:999px;padding:1px 9px;margin-left:6px;vertical-align:2px;border:1px solid}
+.tag.h{color:var(--red)}.tag.m{color:var(--ink)}.tag.l{color:var(--soft)}
+
+.sum .g b{color:light-dark(#1d6b35,#5fd38a)}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:14px}
+.roles article{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--card)}
+.roles h4{margin:0 0 4px;font-size:19px}.roles .who{color:var(--soft);font-size:14px;margin:0 0 10px}
+.roles ol{margin:0;padding-left:20px}.roles li{margin:4px 0}
+.issues .done{color:light-dark(#1d6b35,#5fd38a)}
+.issues .num.ok{background:light-dark(#1d6b35,#2f8a4f)}
+.note{border-left:4px solid var(--blue);padding:8px 14px;background:var(--bluesoft);max-width:80ch}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<main>
+<header class="top">
+  <h1>Clínica Aurora: procesos, roles e inconsistencias</h1>
+  <p class="lead">Las 12 inconsistencias del análisis ya están corregidas en el sistema. El flujo quedó con <b>una regla por cosa</b>: Confirmada = pagada, todo cobro sale con su boleta, Atendida la decide el odontólogo y lo que nadie cierra se cierra solo en la noche. Recepción trabaja desde una sola lista, <b>«Por hacer»</b>.</p>
+  <div class="sum">
+    <div class="g"><b>12/12</b><span>inconsistencias resueltas (13 de diciembre de 2026)</span></div>
+    <div><b>1</b><span>lista de trabajo para recepción: cobros, cambios, controles, boletas y mensajes web</span></div>
+    <div><b>1 clic</b><span>para el odontólogo: «Terminar consulta» guarda nota, cierra la cita y pide el control</span></div>
+  </div>
+</header>
+
+<nav class="toc scroll" aria-label="Secciones">
+  <a href="#flujo">Flujo acordado</a><a href="#dia">Un día por rol</a><a href="#casos">Casos de uso</a><a href="#roles">Roles y permisos</a><a href="#antes">Proceso antes</a><a href="#ahora">Proceso ahora</a><a href="#estados">Estados de la cita</a><a href="#dinero">Pago y comprobante</a><a href="#problemas">Inconsistencias</a>
+</nav>
+
+<section id="flujo">
+  <h2>El flujo acordado: cada rol hace lo suyo, el sistema hace el resto</h2>
+  <p>Así funciona ya en el sistema. Nadie llena formularios de más: el cobro emite la boleta, el odontólogo cierra la consulta en un paso y las citas que nadie cerró se ordenan solas a las 23:30.</p>
+  <figure>
+    <div class="scroll"><svg id="flow" viewBox="0 0 1210 520" role="img" aria-label="Flujo nuevo en carriles: paciente, sistema, recepción, asistente y odontólogo; desde el primer mensaje hasta el cierre automático del día"></svg></div>
+    <figcaption>Fondo azul: lo hace el sistema solo. Las flechas punteadas son caminos alternativos.</figcaption>
+  </figure>
+  <h3>Cuatro reglas que ya no se rompen</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>Regla</th><th>Cómo la cumple el sistema</th></tr></thead><tbody id="rules"></tbody></table></div>
+</section>
+
+<section id="dia">
+  <h2>Un día de trabajo por rol</h2>
+  <p>Lo que cada persona hace en el panel, en orden. Si algo no está en su lista, no le toca.</p>
+  <div class="roles" id="rolecards"></div>
+</section>
+
+<section id="casos">
+  <h2>Quién hace qué en el sistema</h2>
+  <p>Diagrama de casos de uso UML. Todo el personal hereda de <i>Personal</i> lo común: ver la agenda, las fichas y la carpeta del paciente. Cada rol suma lo suyo. Administración puede hacer todo, y además gestionar personal, accesos, servicios y reportes. Los números en rojo señalan las inconsistencias de la última sección.</p>
+  <figure>
+    <div class="scroll"><svg id="uc" viewBox="0 0 1010 980" role="img" aria-label="Casos de uso: paciente, personal, recepción, odontólogo, asistente y administración, con el bot de WhatsApp y SUNAT como sistemas externos"></svg></div>
+    <figcaption>Línea sólida: el actor usa el caso. Flecha punteada: «include» (siempre ocurre) o «extend» (puede ocurrir). Triángulo hueco: el rol hereda de Personal.</figcaption>
+  </figure>
+</section>
+
+<section id="roles">
+  <h2>Permisos por rol (valores sugeridos)</h2>
+  <p>Así viene configurado el sistema. Administración lo cambia en <b>Gestión → Accesos y roles</b> y el menú de cada persona se ajusta solo. El odontólogo no ve WhatsApp ni los mensajes de la web, y no agenda citas: eso lo hace recepción.</p>
+  <div class="scroll"><table class="stack" id="perm"><thead><tr><th>Permiso</th><th class="c">Administración</th><th class="c">Recepción</th><th class="c">Odontólogo</th><th class="c">Asistente</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section id="antes">
+  <h2>Antes de la web: todo a mano y por chat</h2>
+  <p class="note">Proceso supuesto: así suele trabajar un consultorio pequeño en Lima. Conviene validarlo con la clínica, porque es la base para medir la mejora.</p>
+  <figure>
+    <div class="scroll"><svg id="asis" viewBox="0 0 1100 440" role="img" aria-label="Proceso anterior en carriles: el paciente escribe, recepción anota a mano, cobra por chat, el odontólogo usa fichas de papel y la boleta se hace al final del día"></svg></div>
+    <figcaption>En rojo, los puntos que fallaban: citas duplicadas al anotar a mano, confirmaciones una por una, faltas sin aviso, historias en papel y boletas emitidas tarde.</figcaption>
+  </figure>
+</section>
+
+<section id="ahora">
+  <h2>Diagnóstico: el primer flujo con la web, antes de corregirlo</h2>
+  <p>El paciente ya no reserva solo: la web y el bot lo pasan a recepción, que toma sus datos, separa la hora y registra el pago. El sistema avisa y recuerda por WhatsApp. El odontólogo atiende con la historia clínica a la vista y Caja emite el comprobante electrónico.</p>
+  <figure>
+    <div class="scroll"><svg id="tobe" viewBox="0 0 1210 520" role="img" aria-label="Proceso nuevo en carriles: paciente, web y bot, recepción, odontólogo y SUNAT, con los puntos de inconsistencia marcados"></svg></div>
+    <figcaption>Fondo azul: lo hace el sistema solo. Fondo rojo: paso donde hoy hay una inconsistencia (número de la lista).</figcaption>
+  </figure>
+  <h3>Qué cambia en cada paso</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>Paso</th><th>Antes</th><th>Ahora</th></tr></thead><tbody id="diff"></tbody></table></div>
+</section>
+
+<section id="estados">
+  <h2>Diagnóstico: los cinco estados de la cita y sus fugas</h2>
+  <p>Diagrama de estados UML. La regla del negocio es: <b>Pago pendiente</b> = hora apartada sin pago y <b>Confirmada</b> = pagada. Las flechas en rojo son caminos que hoy rompen esa regla o dejan el dinero sin explicar.</p>
+  <figure>
+    <div class="scroll"><svg id="st" viewBox="0 0 1000 420" role="img" aria-label="Máquina de estados de la cita: pago pendiente, confirmada, atendida, no asistió y cancelada, con transiciones inconsistentes en rojo"></svg></div>
+    <figcaption>Atendida, No asistió y Cancelada son estados finales (borde doble). Además, desde Pago pendiente el odontólogo también puede marcar Atendida o No asistió.</figcaption>
+  </figure>
+</section>
+
+<section id="dinero">
+  <h2>Diagnóstico: el pago y la boleta vivían separados</h2>
+  <p>Se guarda el dinero en dos lugares que no se conectan. El pago que separa la cita queda en la cita; la boleta se emite aparte, en Caja. Por eso el Inicio muestra dos cifras muy distintas: <b>S/ 750 facturados en el mes</b> frente a <b>S/ 41 260 en pagos de citas en 30 días</b> (con los datos de prueba).</p>
+  <figure>
+    <div class="scroll"><svg id="money" viewBox="0 0 1000 300" role="img" aria-label="Flujo del dinero: el pago de la cita alimenta los reportes de ingresos y la boleta alimenta lo facturado, sin enlace entre ambos"></svg></div>
+    <figcaption>Ningún paso lleva de «pago registrado» a «emitir boleta», y en la ficha del paciente se quitó el botón de comprobante. La pantalla de Caja ya sabe recibir la cita, pero nada la abre así.</figcaption>
+  </figure>
+</section>
+
+<section id="problemas">
+  <h2>Inconsistencias encontradas y cómo se resolvieron</h2>
+  <p>Ordenadas por impacto. Cada número es el que aparece en rojo en los diagramas de diagnóstico de arriba (que muestran el sistema <i>antes</i> de la corrección).</p>
+  <ol class="issues" id="iss"></ol>
+  <h3>Detalles menores</h3>
+  <ol class="issues low" id="iss2"></ol>
+</section>
+</main>
+
+<script>
+{
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Texto multilínea centrado en (x, y).
+const T = (x, y, lines, cls = '', anchor = 'middle', lh = 14) => {
+  const L = Array.isArray(lines) ? lines : [lines];
+  const y0 = y - ((L.length - 1) * lh) / 2;
+  return `<text x="${x}" y="${y0}" text-anchor="${anchor}" dominant-baseline="middle" class="${cls}">${L.map((l, i) => `<tspan x="${x}" dy="${i ? lh : 0}">${esc(l)}</tspan>`).join('')}</text>`;
+};
+const defs = `<defs>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+<marker id="op" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10" fill="none" stroke="currentColor" stroke-width="1.5"/></marker>
+<marker id="gen" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto"><path d="M0 0L11 6L0 12z" fill="var(--card)" stroke="currentColor" stroke-width="1.2"/></marker>
+</defs>`;
+const badge = (x, y, n) => `<g class="badge"><circle cx="${x}" cy="${y}" r="10"/><text x="${x}" y="${y + 0.5}" text-anchor="middle" dominant-baseline="middle">${n}</text></g>`;
+const actor = (x, y, name, it = false) => `<g class="ln"><circle cx="${x}" cy="${y - 30}" r="10" fill="var(--card)"/><path d="M${x} ${y - 20}V${y + 5}M${x - 15} ${y - 10}H${x + 15}M${x} ${y + 5}L${x - 11} ${y + 23}M${x} ${y + 5}L${x + 11} ${y + 23}"/></g>${T(x, y + 40, name, 'strong' + (it ? ' it' : ''))}`;
+const sysActor = (x, y, lines) => `<rect x="${x - 50}" y="${y - 24}" width="100" height="48" rx="4" class="sysn"/>${T(x, y - 30 + 6, '«sistema»', 'it', 'middle')}${T(x, y + 2, lines, 'strong')}`;
+const ell = (cx, cy, rx, label, cls = 'n') => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="19" class="${cls}"/>${T(cx, cy, label)}`;
+const L = (d, cls = '', mk = '') => `<path d="${d}" class="ln ${cls}" ${mk ? `marker-end="url(#${mk})"` : ''}/>`;
+
+// ── Casos de uso ──
+{
+  const A = 430, B = 760, rA = 135, rB = 118;
+  let s = defs + `<rect x="280" y="14" width="620" height="955" rx="14" class="bound"/>` + T(590, 32, 'Sistema Clínica Aurora (web, panel y bot)', 'strong');
+  // Paciente
+  s += actor(90, 110, 'Paciente');
+  const pac = [[60, 'Pedir cita o información'], [110, 'Responder recordatorio'], [160, 'Escribir por el formulario web']];
+  pac.forEach(([y, t]) => { s += L(`M108 ${102}L${A - rA} ${y}`) + ell(A, y, rA, t); });
+  // Bot (sistema externo) y sus casos
+  s += sysActor(955, 85, ['Bot de', 'WhatsApp']);
+  s += ell(B, 60, rB, 'Menú, precios y horarios', 'sysn') + ell(B, 110, rB, 'Recordatorio 24 h antes', 'sysn');
+  s += L(`M905 80L${B + rB} 60`) + L(`M905 90L${B + rB} 110`);
+  s += L(`M${A + rA} 60H${B - rB}`, 'dash', 'op') + T((A + rA + B - rB) / 2, 48, '«include»', 'it');
+  s += L(`M${A + rA} 110H${B - rB}`, 'dash', 'op') + T((A + rA + B - rB) / 2, 98, '«extend»', 'it');
+  s += badge(A + rA - 6, 95, 1) + badge(B + rB - 4, 95, 7);
+  // Personal (abstracto)
+  s += actor(210, 280, 'Personal', true);
+  [[240, 'Ver agenda'], [285, 'Ver ficha y foto del paciente'], [330, 'Carpeta: radiografías y archivos']].forEach(([y, t]) => { s += L(`M228 272L${A - rA} ${y}`) + ell(A, y, rA, t); });
+  // Recepción
+  s += actor(90, 470, 'Recepción');
+  const rec = [[400, 'Registrar paciente (DNI)'], [445, 'Agendar o reprogramar cita'], [490, 'Registrar pago de la cita'], [535, 'Atender WhatsApp y mensajes'], [580, 'Emitir boleta o factura']];
+  rec.forEach(([y, t]) => { s += L(`M108 462L${A - rA} ${y}`) + ell(A, y, rA, t); });
+  s += ell(B, 445, rB, 'Elegir hora libre (reloj)') + L(`M${A + rA} 445H${B - rB}`, 'dash', 'op') + T((A + rA + B - rB) / 2, 433, '«include»', 'it');
+  s += ell(B, 490, rB, 'Confirmar cita') + L(`M${A + rA} 490H${B - rB}`, 'dash', 'op') + T((A + rA + B - rB) / 2, 478, '«include»', 'it');
+  s += sysActor(955, 580, ['SUNAT']) + L(`M${A + rA} 580H905`);
+  s += badge(A + rA - 6, 566, 3) + badge(A + rA - 6, 476, 2) + badge(A + rA - 6, 431, 4);
+  // Odontólogo
+  s += actor(90, 670, 'Odontólogo');
+  [[630, 'Historia clínica y odontograma'], [675, 'Marcar atendida o no asistió'], [720, 'Editar datos y foto del paciente']].forEach(([y, t]) => { s += L(`M108 662L${A - rA} ${y}`) + ell(A, y, rA, t); });
+  s += ell(B, 675, rB, 'Pedir cita de control', 'badn') + badge(B + rB - 4, 661, 8) + T(B, 708, 'no existe hoy', 'it bad') + `<g class="bad">${L(`M${A + rA} 675H${B - rB}`, 'dash', 'op')}${T((A + rA + B - rB) / 2, 663, '«extend»', 'it bad')}</g>`;
+  s += badge(A + rA - 6, 661, 9);
+  // Asistente
+  s += actor(90, 775, 'Asistente') + T(122, 772, 'solo lo común', 'it', 'start') + badge(222, 772, 10);
+  // Administración
+  s += actor(90, 885, 'Administración');
+  [[810, 'Ver reportes'], [852, 'Personal y horarios'], [894, 'Accesos y roles'], [936, 'Servicios, precios y clínica']].forEach(([y, t]) => { s += L(`M108 877L${A - rA} ${y}`) + ell(A, y, rA, t); });
+  s += badge(A + rA - 6, 796, 6);
+  // Herencia hacia Personal: columna a la izquierda
+  [470, 670, 775, 885].forEach((y) => { s += L(`M75 ${y - 12}H30`); });
+  s += L('M30 873V268') + L('M30 268H190', '', 'gen');
+  document.getElementById('uc').innerHTML = s;
+}
+
+// ── Carriles (antes / ahora) ──
+const swim = (id, lanes, steps, o) => {
+  const { lx = 110, top = 16, lh, sp, w, h, x0 = 122 } = o;
+  let s = defs;
+  lanes.forEach((name, i) => { s += `<rect x="4" y="${top + i * lh}" width="${o.W - 8}" height="${lh}" class="lanebg"/>` + T(14, top + i * lh + lh / 2, name, 'lanetitle', 'start'); });
+  s += `<line x1="${lx}" y1="${top}" x2="${lx}" y2="${top + lanes.length * lh}" stroke="var(--line)"/>`;
+  const pos = steps.map((st) => ({ x: x0 + st.c * sp, y: top + st.l * lh + (lh - h) / 2, ...st }));
+  pos.forEach((p, i) => {
+    if (i) {
+      const a = pos[i - 1];
+      const y1 = a.y + h / 2, y2 = p.y + h / 2, xm = a.x + w + (sp - w) / 2;
+      s += L(a.l === p.l ? `M${a.x + w} ${y1}H${p.x}` : `M${a.x + w} ${y1}H${xm}V${y2}H${p.x}`, '', 'ar');
+    }
+  });
+  pos.forEach((p) => {
+    s += `<rect x="${p.x}" y="${p.y}" width="${w}" height="${h}" rx="6" class="${p.bad ? 'badn' : p.sys ? 'sysn' : 'n'}"/>` + T(p.x + w / 2, p.y + h / 2, p.t, '', 'middle', 13);
+    (p.m ?? []).forEach((n, k) => { s += badge(p.x + w - 4 - k * 22, p.y, n); });
+  });
+  (o.extra ?? []).forEach((e) => { s += e(pos); });
+  document.getElementById(id).innerHTML = s;
+};
+
+swim('asis', ['Paciente', 'Recepción', 'Odontólogo', 'Caja'], [
+  { c: 0, l: 0, t: ['Llama o escribe', 'al WhatsApp', 'de la clínica'] },
+  { c: 1, l: 1, t: ['Busca un hueco', 'en cuaderno', 'o Excel'], bad: 1 },
+  { c: 2, l: 1, t: ['Anota la cita', 'a mano'], bad: 1 },
+  { c: 3, l: 0, t: ['Paga por Yape', '(si se lo piden)'] },
+  { c: 4, l: 1, t: ['Confirma por', 'chat, uno', 'por uno'], bad: 1 },
+  { c: 5, l: 0, t: ['Llega a la cita', 'o falta sin', 'avisar'], bad: 1 },
+  { c: 6, l: 2, t: ['Atiende y', 'escribe en', 'ficha de papel'], bad: 1 },
+  { c: 7, l: 1, t: ['Cobra el', 'tratamiento'] },
+  { c: 8, l: 3, t: ['Boleta de', 'talonario o', 'SUNAT SOL'], bad: 1 },
+], { W: 1100, lh: 104, sp: 108, w: 96, h: 62, extra: [(p) => {
+  const notes = [[1, 'cruces de horario'], [4, 'nadie recuerda'], [5, 'faltas sin registro'], [6, 'fichas se pierden'], [8, 'boleta al final del día']];
+  return notes.map(([i, t]) => T(p[i].x + 48, p[i].y + 62 + 14, t, 'it bad')).join('');
+}] });
+
+swim('tobe', ['Paciente', 'Web y bot', 'Recepción', 'Odontólogo', 'SUNAT'], [
+  { c: 0, l: 0, t: ['Ve la web o', 'escribe por', 'WhatsApp'] },
+  { c: 1, l: 1, t: ['Bot: menú,', 'precios y', 'horarios'], sys: 1 },
+  { c: 2, l: 1, t: ['Pasa a', 'recepción', '«pedir cita»'], sys: 1 },
+  { c: 3, l: 2, t: ['Busca o', 'registra al', 'paciente (DNI)'] },
+  { c: 4, l: 2, t: ['Agenda con', 'reloj de horas', 'libres'] },
+  { c: 5, l: 0, t: ['Paga por', 'Yape, Plin o', 'transferencia'] },
+  { c: 6, l: 2, t: ['Registra pago:', 'cita', 'Confirmada'], bad: 1, m: [2] },
+  { c: 7, l: 1, t: ['Avisa y', 'recuerda', '24 h antes'], bad: 1, sys: 1, m: [1, 7] },
+  { c: 8, l: 3, t: ['Atiende, nota', 'clínica, marca', 'Atendida'], bad: 1, m: [9, 5] },
+  { c: 9, l: 2, t: ['Emite boleta', 'en Caja'], bad: 1, m: [3] },
+  { c: 10, l: 4, t: ['Acepta y', 'devuelve CDR'], sys: 1 },
+], { W: 1210, lh: 98, sp: 98, w: 88, h: 64, extra: [(p) => {
+  // Rama: el paciente cancela desde el recordatorio.
+  const r = p[7], x = r.x + 44, y1 = r.y, y0 = 16 + 98 / 2;
+  return L(`M${x} ${y1}V${y0 + 20}`, 'dash bad', 'ar') + T(x + 6, y0 + 4, 'cancela por WhatsApp', 'it bad', 'start') + badge(x + 6 + 150, y0 + 4, 4);
+}] });
+
+// ── Qué cambia ──
+const diff = [
+  ['Pedir cita', 'Llamada o chat personal', 'Web y bot informan; el bot deriva a recepción'],
+  ['Agendar', 'Cuaderno o Excel, con cruces', 'Reloj con solo horas libres del odontólogo'],
+  ['Separar la hora', 'Yape «si se acuerdan»', 'Pago registrado con medio y n.º de operación'],
+  ['Recordatorio', 'Mensaje manual, si hay tiempo', 'Automático 24 h antes, con botones'],
+  ['Historia clínica', 'Ficha de papel', 'Historia, odontograma y radiografías en la ficha'],
+  ['Comprobante', 'Talonario o SUNAT SOL al final', 'Boleta o factura electrónica desde Caja'],
+  ['Saber cómo va', 'Nadie lo sabe', 'Reportes por estado, odontólogo y servicio'],
+];
+document.getElementById('diff').innerHTML = diff.map((r) => `<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
+
+// ── Estados ──
+{
+  let s = defs;
+  const st = (x, y, w, lines, fin = false) => `<rect x="${x}" y="${y}" width="${w}" height="54" rx="18" class="n"/>${fin ? `<rect x="${x + 4}" y="${y + 4}" width="${w - 8}" height="46" rx="14" class="n"/>` : ''}${T(x + w / 2, y + 27, lines, 'strong')}`;
+  s += `<circle cx="34" cy="200" r="9" fill="currentColor"/>`;
+  s += `<path d="M90 186L104 200L90 214L76 200z" class="n"/>` + L('M43 200H74', '', 'ar');
+  s += st(150, 173, 160, ['Pago pendiente']);
+  s += st(480, 173, 160, ['Confirmada']);
+  s += st(810, 60, 160, ['Atendida'], true);
+  s += st(810, 200, 160, ['No asistió'], true);
+  s += st(480, 340, 160, ['Cancelada'], true);
+  s += L('M104 200H148', '', 'ar') + T(126, 230, '[sin pago]', 'it');
+  s += L('M90 186V120H560V171', '', 'ar') + T(330, 108, '[pagó al agendar]', 'it');
+  s += L('M310 188H478', '', 'ar') + T(394, 176, 'recepción registra pago');
+  s += `<g class="bad">${L('M310 214H478', 'dash', 'ar')}${T(394, 230, 'paciente «Confirmar» en WhatsApp,', 'bad')}${T(394, 245, 'sin pagar', 'bad')}${badge(475, 214, 1)}</g>`;
+  s += L('M640 182L808 96', '', 'ar') + T(724, 124, 'odontólogo: atendida', '', 'middle');
+  s += `<g class="bad">${L('M640 196L808 110', 'dash', 'ar')}${T(770, 180, 'o al emitir boleta', 'bad')}${badge(812, 150, 3)}</g>`;
+  s += L('M640 214L808 226', '', 'ar') + T(724, 236, 'no asistió');
+  s += L('M230 227V367H478', '', 'ar') + T(330, 382, 'recepción o paciente cancela');
+  s += `<g class="bad">${L('M560 227V338', 'dash', 'ar')}${T(570, 282, 'cancela ya pagada:', 'bad', 'start')}${T(570, 297, 'el pago queda sin destino', 'bad', 'start')}${badge(560, 262, 4)}</g>`;
+  s += `<g class="bad">${T(246, 290, 'Citas pasadas que nadie cierra', 'bad', 'start')}${T(246, 305, 'se quedan aquí para siempre', 'bad', 'start')}${badge(208, 297, 5)}</g>`;
+  document.getElementById('st').innerHTML = s;
+}
+
+// ── Pago y comprobante ──
+{
+  let s = defs;
+  const bx = (x, y, w, lines, cls = 'n') => `<rect x="${x}" y="${y}" width="${w}" height="58" rx="6" class="${cls}"/>${T(x + w / 2, y + 29, lines)}`;
+  s += bx(20, 40, 170, ['Recepción registra', 'pago de la cita']) + bx(270, 40, 190, ['Cita: monto, medio,', 'n.º de operación']) + bx(560, 40, 190, ['Reportes: «ingresos', 'por pagos registrados»']) + bx(820, 40, 160, ['S/ 41 260', 'en 30 días'], 'sysn');
+  s += bx(20, 200, 170, ['Recepción emite', 'boleta en Caja']) + bx(270, 200, 190, ['Comprobante', 'electrónico → SUNAT']) + bx(560, 200, 190, ['Inicio: «facturado', 'hoy · en el mes»']) + bx(820, 200, 160, ['S/ 750', 'en el mes'], 'sysn');
+  [[190, 270], [460, 560], [750, 820]].forEach(([a, b]) => { s += L(`M${a} 69H${b - 2}`, '', 'ar') + L(`M${a} 229H${b - 2}`, '', 'ar'); });
+  s += `<g class="bad">${L('M365 98V198', 'dash', 'ar')}${T(377, 140, 'no hay paso que lleve', 'bad', 'start')}${T(377, 155, 'del pago a la boleta', 'bad', 'start')}${badge(365, 120, 2)}${L('M900 98V198', 'dash')}${T(888, 148, 'cifras que no cuadran', 'bad', 'end')}${badge(900, 120, 6)}</g>`;
+  document.getElementById('money').innerHTML = s;
+}
+
+// ── Permisos ──
+const perms = [
+  ['Ver la agenda y las citas', 1, 1, 1], ['Marcar «Llegó el paciente»', 1, 1, 1], ['Terminar consulta (nota y control)', 0, 1, 0], ['Agendar, reprogramar, cancelar y cobrar citas (con boleta)', 1, 0, 0], ['Ver pacientes y sus datos', 1, 1, 1],
+  ['Registrar y editar pacientes (datos y foto)', 1, 1, 0], ['Carpeta: radiografías y archivos', 1, 1, 1], ['Historia clínica y odontograma', 0, 1, 0],
+  ['Caja y comprobantes electrónicos', 1, 0, 0], ['Lista «Por hacer» y mensajes del formulario web', 1, 0, 0], ['WhatsApp', 1, 0, 0],
+  ['Reportes', 0, 0, 0], ['Personal y horarios', 0, 0, 0], ['Servicios y precios', 0, 0, 0], ['Datos de la clínica', 0, 0, 0],
+];
+const ck = (v) => (v ? '<span class="y">Sí</span>' : '<span class="no">No</span>');
+document.querySelector('#perm tbody').innerHTML = perms.map((p) => `<tr><td>${esc(p[0])}</td><td class="c">${ck(1)}</td><td class="c">${ck(p[1])}</td><td class="c">${ck(p[2])}</td><td class="c">${ck(p[3])}</td></tr>`).join('');
+
+// ── Inconsistencias ──
+const issues = [
+  [1, 'h', '«Confirmar» en WhatsApp marca la cita como pagada', 'El botón del recordatorio pasa la cita a Confirmada, que en el panel significa «pagada». La cita sale de «pagos pendientes» y el cobro se olvida.', 'Separar asistencia de pago: el botón solo guarda «el paciente confirmó que viene». Confirmada queda reservada para el pago registrado.'],
+  [2, 'h', 'Un pago registrado nunca genera la boleta', 'Recepción registra el Yape en la cita, pero ningún paso lleva a emitir el comprobante. Además se quitó el botón de la ficha del paciente. En Perú cada cobro necesita su comprobante.', 'Al registrar el pago, ofrecer «Emitir boleta» con paciente y monto ya llenados (Caja ya acepta la cita). Mostrar una lista «cobrado sin boleta» en el Inicio de recepción.'],
+  [3, 'h', 'Emitir la boleta marca la cita como Atendida', 'Si la boleta se emite antes de la consulta (pago adelantado), la cita figura como atendida aunque el odontólogo no la cerró. Caja cambia un estado que es clínico.', 'Caja no toca el estado de la cita. Atendida solo la marca el odontólogo (o recepción, con su permiso).'],
+  [4, 'm', 'Cancelar una cita ya pagada deja el dinero sin destino', 'Recepción o el paciente por WhatsApp pueden cancelar una cita pagada. El pago queda guardado, los reportes dejan de contarlo y no se registra devolución ni saldo a favor.', 'Al cancelar una cita pagada, pedir una decisión: devolver, dejar saldo a favor o reprogramar. El bot no debería cancelar citas pagadas: debería derivar a recepción.'],
+  [5, 'm', 'Nadie cierra las citas pasadas', 'Si nadie marca Atendida o No asistió, la cita se queda en Pago pendiente o Confirmada. Las tasas de inasistencia y los reportes por estado quedan mal.', 'Al día siguiente, mostrar a recepción y al odontólogo «citas por cerrar»; tras 48 h sin respuesta, pasar a No asistió con aviso.'],
+  [6, 'm', 'Dos cifras de ingresos que no cuadran', '«Facturado» (boletas) e «Ingresos por pagos» (citas) miden cosas distintas con nombres parecidos. Con los datos de prueba: S/ 750 frente a S/ 41 260.', 'Mostrar tres cifras claras: cobrado, facturado y por facturar. Se arregla solo al resolver el problema 2.'],
+  [7, 'm', 'El recordatorio también pide confirmar citas sin pagar', 'El mensaje de 24 h sale igual para citas con pago pendiente, y el paciente cree que su hora está separada.', 'Si la cita no está pagada, el recordatorio pide el pago e informa que la hora no está asegurada.'],
+  [8, 'm', 'El odontólogo no puede pedir la cita de control', 'Como no agenda, para un control en 15 días tiene que decírselo a recepción de palabra.', 'Botón «Pedir control» en la cita: crea una solicitud (paciente, tratamiento, plazo) que aparece en el Inicio de recepción para agendar.'],
+];
+const issuesLow = [
+  [9, 'l', 'La nota clínica no se vincula a la cita', 'Se puede marcar Atendida sin escribir nada en la historia, y la nota no dice de qué cita salió.', 'Al marcar Atendida, abrir la nota clínica ya vinculada a esa cita (se puede omitir con un clic).'],
+  [10, 'l', 'El rol Asistente no tiene proceso propio', 'Solo ve la agenda, los pacientes y la carpeta. No está claro qué hace en el sistema.', 'Definir sus tareas (por ejemplo, subir radiografías y preparar la sala) o retirar el rol.'],
+  [11, 'l', 'El canal «Web» ya no crea citas', 'El origen de cita «Web» sigue existiendo aunque la web no reserva. Los mensajes del formulario solo se marcan como atendidos; no se convierten en paciente ni en cita.', 'Botón «Agendar a esta persona» en el mensaje, que abre la cita con sus datos. Retirar «Web» como origen o renombrarlo a «Formulario».'],
+  [12, 'l', 'Dos bandejas para lo mismo', 'Mensajes de la web y WhatsApp son dos bandejas separadas para el mismo trabajo: responder a un posible paciente.', 'A futuro, una sola bandeja de contactos con el canal como etiqueta.'],
+];
+const tags = { h: ['h', 'grave'], m: ['m', 'media'], l: ['l', 'menor'] };
+const RES = {"1": "El botón ahora dice «Confirmo asistencia» y solo guarda que el paciente viene. Confirmada sigue significando pagada.", "2": "Cobrar emite la boleta en el mismo paso (boleta al paciente por defecto, factura con RUC si la pide). Los cobros sin comprobante salen en «Por hacer» con «Emitir boleta» o «Emitir todas».", "3": "Caja ya no toca el estado de la cita. Atendida la marca el odontólogo con «Terminar consulta» o el cierre nocturno si el paciente llegó.", "4": "Cancelar una cita pagada obliga a elegir: devolver (anula la boleta con nota de crédito) o retener. Por WhatsApp, una cita pagada no se cancela: el pedido llega a recepción como «Pidió cambio».", "5": "A las 23:30 el sistema cierra el día: si el paciente llegó queda Atendida; si no, No asistió. Nadie tiene que acordarse.", "6": "Una sola cifra: «cobrado» (pagos de citas sin devoluciones + ventas de Caja sin cita), la misma en Inicio y Reportes.", "7": "El recordatorio de una cita sin pagar avisa que la hora no está asegurada y ofrece «Ya pagué», que pasa el voucher a recepción.", "8": "«Terminar consulta» tiene «Próximo control» (1 semana a 1 año). El pedido aparece en «Por hacer» de recepción con un botón «Agendar» ya llenado.", "9": "La nota de «Terminar consulta» queda en la historia clínica vinculada a la cita.", "10": "El asistente marca «Llegó el paciente» (el odontólogo lo ve «En sala») y sube radiografías y fotos a la carpeta.", "11": "Cada mensaje web tiene «Agendar»: abre la cita con el mensaje como nota, la cita queda con origen Web y el mensaje como atendido.", "12": "Los mensajes web y los pedidos de WhatsApp que necesitan acción se juntan en «Por hacer». El chat queda solo para conversar."};
+const li = ([n, sev, t, p]) => `<li><span class="num">${n}</span><h4>${esc(t)}<span class="tag ${tags[sev][0]}">${tags[sev][1]}</span></h4><p>${esc(p)}</p><p class="done"><b>Resuelto:</b> ${esc(RES[n])}</p></li>`;
+
+// ── Reglas y roles ──
+const rules = [
+  ['Confirmada = pagada', 'Solo el cobro confirma la cita. Que el paciente diga «voy» es un dato aparte que se ve como etiqueta.'],
+  ['Todo cobro lleva comprobante', 'La boleta sale al cobrar; lo que quedó sin boleta aparece en «Por hacer» hasta emitirla.'],
+  ['Atendida la decide quien atiende', 'El odontólogo con «Terminar consulta»; si se olvida y el paciente llegó, el cierre nocturno la marca.'],
+  ['Ningún dinero sin destino', 'Al cancelar una cita pagada se elige devolver (con nota de crédito) o retener; los ingresos descuentan lo devuelto.'],
+];
+document.getElementById('rules').innerHTML = rules.map((r) => `<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td></tr>`).join('');
+const roles = [
+  ['Recepción', 'Agenda, cobra y responde', ['Abre Inicio: «Hoy en la clínica» y «Por hacer».', 'Agenda en el reloj; si el paciente ya pagó, cobra y la boleta sale sola.', 'Cuando llega un voucher: «Cobrar» en la fila del paciente.', 'Resuelve «Pidió cambio»: reprogramar o cancelar con devolución.', 'Agenda los controles que pidieron los odontólogos.', 'Marca «Llegó el paciente» al verlo en la puerta.']],
+  ['Odontólogo', 'Atiende y documenta', ['Abre Inicio: ve a sus pacientes del día y quién está «En sala».', 'Abre la cita: tiene al lado alergias, historia y citas anteriores.', 'Al terminar: «Terminar consulta» con lo que hizo y, si hace falta, el próximo control.', 'No agenda, no cobra y no ve WhatsApp: eso es de recepción.']],
+  ['Asistente', 'Prepara y apoya', ['Ve la agenda del día.', 'Marca «Llegó el paciente» y lo pasa a sala.', 'Sube radiografías, fotos y consentimientos a la carpeta del paciente.']],
+  ['Administración', 'Mira y ajusta', ['Puede hacer todo lo anterior.', 'Revisa reportes: ingresos cobrados, inasistencia, por odontólogo y servicio.', 'Ajusta personal, horarios, servicios y precios.', 'Cambia qué puede hacer cada rol en «Accesos y roles».']],
+];
+document.getElementById('rolecards').innerHTML = roles.map(([n, w, l]) => `<article><h4>${esc(n)}</h4><p class="who">${esc(w)}</p><ol>${l.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></article>`).join('');
+
+// ── Flujo acordado ──
+swim('flow', ['Paciente', 'Sistema', 'Recepción', 'Asistente', 'Odontólogo'], [
+  { c: 0, l: 0, t: ['Escribe por', 'WhatsApp o', 'por la web'] },
+  { c: 1, l: 1, t: ['Bot informa;', 'el pedido entra', 'a «Por hacer»'], sys: 1 },
+  { c: 2, l: 2, t: ['Agenda en el', 'reloj (cobra +', 'boleta si pagó)'] },
+  { c: 3, l: 1, t: ['Aviso y', 'recordatorio', '24 h antes'], sys: 1 },
+  { c: 4, l: 0, t: ['Confirma, paga', 'o pide cambio'] },
+  { c: 5, l: 2, t: ['«Por hacer»:', 'cobrar, boleta', 'o reprogramar'] },
+  { c: 6, l: 3, t: ['Marca «Llegó»', 'y sube', 'radiografías'] },
+  { c: 7, l: 4, t: ['Terminar', 'consulta: nota', 'y control'] },
+  { c: 8, l: 2, t: ['Agenda el', 'control desde', '«Por hacer»'] },
+  { c: 9, l: 1, t: ['23:30 cierra', 'el día solo'], sys: 1 },
+], { W: 1210, lh: 98, sp: 108, w: 96, h: 64 });
+document.getElementById('iss').innerHTML = issues.map(li).join('');
+document.getElementById('iss2').innerHTML = issuesLow.map(li).join('');
+}
+</script>
+</body>
+</html>

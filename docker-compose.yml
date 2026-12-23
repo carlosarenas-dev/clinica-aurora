@@ -1,0 +1,54 @@
+# Desarrollo:      docker compose up -d                          (solo PostgreSQL)
+# Sistema completo: docker compose --profile app up -d --build   (web en http://localhost:8080)
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: dental
+      POSTGRES_PASSWORD: dental
+      POSTGRES_DB: dental
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dental"]
+      interval: 5s
+      retries: 10
+
+  migrate:
+    profiles: [app]
+    build: { context: api, target: tools }
+    environment: &db-url
+      DATABASE_URL: postgresql://dental:dental@db:5432/dental
+    depends_on:
+      db: { condition: service_healthy }
+
+  api:
+    profiles: [app]
+    build: { context: api, target: runtime }
+    restart: unless-stopped
+    env_file: api/.env
+    environment:
+      <<: *db-url
+      PORT: 3000
+      TRUST_PROXY: 1
+      STORAGE_DIR: /data
+    volumes:
+      - ./api/certs:/app/certs:ro
+      - storage:/data
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  web:
+    profiles: [app]
+    build: web
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    depends_on: [api]
+
+volumes:
+  pgdata:
+  storage:

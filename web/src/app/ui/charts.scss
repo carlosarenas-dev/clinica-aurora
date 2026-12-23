@@ -1,0 +1,84 @@
+:host { display: block; position: relative; --grid: #e7e8ee; --axis: #c9ccd8; }
+
+.legend {
+  list-style: none; margin: 0 0 0.75rem; padding: 0;
+  display: flex; flex-wrap: wrap; gap: 0.35rem 1rem;
+  font-size: 0.8rem; color: var(--slate);
+  li { display: inline-flex; align-items: center; gap: 0.4rem; }
+  i { width: 10px; height: 10px; border-radius: 3px; }
+  b { color: var(--text); font-weight: 600; }
+  &.wide { margin: 0.75rem 0 0; }
+}
+
+.plot { position: relative; margin-left: 2.6rem; }
+.grid { position: absolute; inset: 0; pointer-events: none; }
+.tick {
+  position: absolute; left: 0; right: 0; border-top: 1px solid var(--grid);
+  &:first-child { border-color: var(--axis); }
+  span { position: absolute; right: calc(100% + 0.4rem); transform: translateY(-50%); font-size: 0.72rem; color: var(--slate); font-variant-numeric: tabular-nums; white-space: nowrap; }
+}
+
+// Columnas
+.cols { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 2px; }
+.col {
+  all: unset; flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; cursor: default; min-width: 0;
+  &.on .stack, &:focus-visible .stack { filter: brightness(1.12); }
+  &:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; border-radius: 3px; }
+}
+.stack {
+  width: min(24px, 80%); display: flex; flex-direction: column-reverse; gap: 2px; min-height: 0;
+  border-radius: 4px 4px 0 0; overflow: hidden; transition: height 0.4s ease;
+}
+.seg { display: block; min-height: 2px; flex-basis: 0; }
+
+// Línea
+.line { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.dot { position: absolute; width: 9px; height: 9px; border-radius: 50%; transform: translate(-50%, 50%); box-shadow: 0 0 0 2px var(--white); pointer-events: none; }
+.cross { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--axis); pointer-events: none; }
+
+.xaxis {
+  margin-left: 2.6rem; display: flex; gap: 2px; margin-top: 0.4rem;
+  span { flex: 1; text-align: center; font-size: 0.7rem; color: var(--slate); white-space: nowrap; overflow: visible; min-width: 0; font-variant-numeric: tabular-nums; }
+}
+
+.tip {
+  position: absolute; top: 0; transform: translateX(-50%); z-index: 5; pointer-events: none;
+  background: var(--white); border: 1px solid var(--line); border-radius: 8px; padding: 0.5rem 0.65rem;
+  box-shadow: 0 10px 24px -10px rgb(25 33 79 / 0.35); display: grid; gap: 0.15rem; min-width: 8rem; font-size: 0.78rem;
+  strong { font-size: 1rem; color: var(--text); }
+  .tl { color: var(--slate); }
+  .row { display: flex; align-items: center; gap: 0.35rem; color: var(--slate); b { color: var(--text); } i { width: 10px; height: 2px; border-radius: 1px; } }
+  &.flip { transform: translateX(-100%); }
+}
+
+// Barras horizontales
+.bars {
+  list-style: none; margin: 0; padding: 0; display: grid; gap: 0.55rem;
+  li { display: grid; grid-template-columns: minmax(8.5rem, 50%) 1fr auto; align-items: center; gap: 0.6rem; font-size: 0.86rem; }
+  .bl { display: flex; align-items: center; gap: 0.45rem; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; i { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; } }
+  .track { height: 12px; display: block; }
+  .fill { display: block; height: 100%; border-radius: 0 4px 4px 0; min-width: 2px; transition: width 0.5s ease; }
+  .bv { font-variant-numeric: tabular-nums; color: var(--text); font-weight: 600; min-width: 3.5rem; text-align: right; }
+  .none { display: block; color: var(--slate); }
+  @media (max-width: 520px) { li { grid-template-columns: 1fr auto; .track { grid-column: 1 / -1; grid-row: 2; } } }
+}
+
+// Barra segmentada
+.seg-bar { display: flex; gap: 2px; height: 28px; }
+.part {
+  display: flex; align-items: center; padding-left: 0.5rem; border-radius: 4px; min-width: 3px;
+  font-size: 0.75rem; font-weight: 600; white-space: nowrap; overflow: visible; flex-basis: 0;
+}
+
+// Mapa de calor
+.heat {
+  display: grid; grid-template-columns: 2.4rem repeat(var(--cols), minmax(0, 1fr)); gap: 3px; font-size: 0.7rem; color: var(--slate);
+  .hh { text-align: center; font-variant-numeric: tabular-nums; }
+  .dd { display: flex; align-items: center; }
+  .cell { aspect-ratio: 1.6; border-radius: 4px; min-height: 14px; }
+}
+.ramp {
+  display: flex; align-items: center; gap: 3px; margin-top: 0.6rem; font-size: 0.72rem; color: var(--slate);
+  i { width: 16px; height: 8px; border-radius: 2px; }
+  span:first-child { margin-right: 0.3rem; } span:last-child { margin-left: 0.3rem; }
+}

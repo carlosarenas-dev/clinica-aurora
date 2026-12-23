@@ -1,0 +1,405 @@
+@use '@fontsource-variable/bricolage-grotesque';
+@use '@fontsource-variable/onest';
+
+:root {
+  --porcelain: #f5f6fa;
+  --white: #ffffff;
+  --ink: #232e6b;
+  --ink-deep: #19214f;
+  --gum: #d6456a;
+  --gum-soft: #fbe6ec;
+  --slate: #5f6680;
+  --line: #e2e5ee;
+  --text: #1d2340;
+  --ok: #1f8a5b;
+  --ok-soft: #e1f3ea;
+  --warn: #b7791f;
+  --warn-soft: #fdf1dc;
+  --bad: #c0392b;
+  --bad-soft: #fbe5e2;
+
+  --display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  --body: 'Onest Variable', system-ui, sans-serif;
+
+  --r-sm: 6px;
+  --r-md: 12px;
+  --r-lg: 22px;
+  --r-pill: 999px;
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--body);
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--text);
+  background: var(--porcelain);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--display);
+  color: var(--ink);
+  line-height: 1.1;
+  margin: 0;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--ink);
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--gum) 60%, transparent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+// ── Controles compartidos ──
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  font: 600 0.95rem/1 var(--body);
+  padding: 0.75rem 1.2rem;
+  border-radius: var(--r-pill);
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  background: var(--ink);
+  color: var(--white);
+
+  &:hover {
+    background: var(--ink-deep);
+  }
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  &.gum {
+    background: var(--gum);
+    &:hover {
+      background: color-mix(in srgb, var(--gum) 85%, black);
+    }
+  }
+  &.ghost {
+    background: transparent;
+    color: var(--ink);
+    border-color: var(--line);
+    &:hover {
+      border-color: var(--ink);
+    }
+  }
+  &.danger {
+    background: transparent;
+    color: var(--bad);
+    border-color: color-mix(in srgb, var(--bad) 35%, transparent);
+    &:hover {
+      background: var(--bad-soft);
+    }
+  }
+  &.sm {
+    padding: 0.45rem 0.8rem;
+    font-size: 0.85rem;
+  }
+}
+
+.field {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.85rem;
+  color: var(--slate);
+
+  > span {
+    font-weight: 500;
+  }
+}
+
+input,
+select,
+textarea {
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--text);
+  background: var(--white);
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-sm);
+  padding: 0.6rem 0.75rem;
+  width: 100%;
+  transition: border-color 0.15s;
+
+  &:focus {
+    outline: none;
+    border-color: var(--ink);
+  }
+}
+
+textarea {
+  resize: vertical;
+  min-height: 5rem;
+}
+
+.error-text {
+  color: var(--bad);
+  font-size: 0.9rem;
+}
+
+.status {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--r-pill);
+  background: var(--porcelain);
+  color: var(--slate);
+
+  &.ok {
+    background: var(--ok-soft);
+    color: var(--ok);
+  }
+  &.warn {
+    background: var(--warn-soft);
+    color: var(--warn);
+  }
+  &.bad {
+    background: var(--bad-soft);
+    color: var(--bad);
+  }
+  &.gum {
+    background: var(--gum-soft);
+    color: var(--gum);
+  }
+}
+
+table.data {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+
+  th {
+    text-align: left;
+    font-weight: 600;
+    color: var(--slate);
+    font-size: 0.8rem;
+    padding: 0.6rem 0.75rem;
+    border-bottom: 1.5px solid var(--line);
+  }
+  td {
+    padding: 0.7rem 0.75rem;
+    border-bottom: 1px solid var(--line);
+    vertical-align: middle;
+  }
+  tr.link {
+    cursor: pointer;
+    &:hover td {
+      background: color-mix(in srgb, var(--porcelain) 60%, white);
+    }
+  }
+  .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .nw {
+    white-space: nowrap;
+  }
+}
+
+/* Tablas que en celular pasan a tarjetas: cada fila es un bloque y cada celda lleva su etiqueta (data-label). */
+@media (max-width: 640px) {
+  table.data.stack {
+    thead { display: none; }
+    tr { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem 0.9rem; padding: 0.8rem 0.2rem; border-bottom: 1px solid var(--line); }
+    td { display: block; padding: 0; border: 0; min-width: 0; overflow-wrap: anywhere; }
+    td.head { grid-column: 1 / -1; font-size: 0.98rem; .muted { margin-left: 0.35rem; } }
+    td.num { text-align: left; }
+    td.opt:empty { display: none; }
+    td[data-label]::before { content: attr(data-label); display: block; font-size: 0.72rem; font-weight: 600; color: var(--slate); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.1rem; }
+    td.empty { grid-column: 1 / -1; }
+    tr:has(> td.empty) { display: block; }
+  }
+}
+
+.sheet {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 1.25rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+// ── Panel: piezas comunes de las páginas ──
+.page {
+  padding: 1.75rem clamp(1rem, 3vw, 2.5rem) 3rem;
+  /* Ocupa todo el ancho disponible junto al menú; solo en monitores muy anchos se centra. */
+  max-width: 2200px;
+  margin-inline: auto;
+}
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+
+  h1 {
+    font-size: 1.9rem;
+    letter-spacing: -0.025em;
+  }
+  p {
+    color: var(--slate);
+    margin-top: 0.25rem;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+  }
+}
+.muted {
+  color: var(--slate);
+}
+.empty {
+  padding: 2.5rem 1rem;
+  text-align: center;
+  color: var(--slate);
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem 1rem;
+  .wide {
+    grid-column: 1 / -1;
+  }
+  @media (max-width: 560px) {
+    grid-template-columns: 1fr;
+  }
+}
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+  border-bottom: 1.5px solid var(--line);
+  margin-bottom: 1.25rem;
+  overflow-x: auto;
+  button {
+    border: 0;
+    background: none;
+    padding: 0.7rem 0.9rem;
+    font: 500 0.95rem var(--body);
+    color: var(--slate);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -1.5px;
+    white-space: nowrap;
+    &.on {
+      color: var(--ink);
+      font-weight: 600;
+      border-color: var(--gum);
+    }
+  }
+}
+.drawer-host {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  .backdrop {
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, var(--ink-deep) 40%, transparent);
+  }
+  .drawer {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(520px, 100%);
+    background: var(--white);
+    overflow-y: auto;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    > header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      h2 {
+        font-size: 1.4rem;
+      }
+    }
+    > footer {
+      margin-top: auto;
+      display: flex;
+      gap: 0.5rem;
+      justify-content: flex-end;
+      padding-top: 1rem;
+    }
+  }
+}
+.x {
+  border: 0;
+  background: var(--porcelain);
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  cursor: pointer;
+  color: var(--ink);
+}
+.toast {
+  position: fixed;
+  bottom: 1.25rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--white);
+  padding: 0.7rem 1.2rem;
+  border-radius: var(--r-pill);
+  font-size: 0.92rem;
+  z-index: 80;
+}

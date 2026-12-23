@@ -1,0 +1,8 @@
+node_modules
+dist
+.env
+certs/
+src/generated/
+coverage
+*.log
+storage/

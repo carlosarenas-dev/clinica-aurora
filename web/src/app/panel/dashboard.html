@@ -1,0 +1,213 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <h1>{{ greeting() }}</h1>
+      <p>{{ today() }} · son las {{ now() }}</p>
+    </div>
+    <div class="actions">
+      @if (reports) { <a class="btn ghost" routerLink="/panel/reportes"><app-icon name="chart" [size]="16" /> Reportes</a> }
+      @if (book) { <button class="btn" type="button" (click)="drawer.set({})"><app-icon name="plus" [size]="16" /> Nueva cita</button> }
+    </div>
+  </div>
+
+  @if (data(); as d) {
+    <!-- Indicadores -->
+    <div class="kpis">
+      <a routerLink="/panel/agenda" class="kpi">
+        <span class="ic blue"><app-icon name="calendar" /></span>
+        <strong>{{ d.appointments.length }}</strong><span>{{ dentist ? 'citas tuyas hoy' : 'citas hoy' }}</span>
+      </a>
+      @if (book) {
+      <a routerLink="/panel/agenda" [queryParams]="{ estado: 'PENDING' }" class="kpi" [class.warn]="d.pendingConfirmations">
+        <span class="ic amber"><app-icon name="wallet" /></span>
+        <strong>{{ d.pendingConfirmations }}</strong><span>con pago pendiente</span>
+      </a>
+      }
+      @if (dentist) {
+        <a routerLink="/panel/pacientes" class="kpi">
+          <span class="ic green"><app-icon name="users" /></span>
+          <strong>{{ d.myPatients }}</strong><span>pacientes tuyos</span>
+        </a>
+        <div class="kpi">
+          <span class="ic violet"><app-icon name="cal-range" /></span>
+          <strong>{{ d.upcoming.length }}</strong><span>citas en tu semana</span>
+        </div>
+      }
+      @if (auth.can('billing')) {
+        <a routerLink="/panel/caja" class="kpi">
+          <span class="ic green"><app-icon name="money" /></span>
+          <strong>{{ money(d.todayIncome) }}</strong><span>cobrado hoy · {{ money(d.monthIncome) }} en el mes</span>
+        </a>
+      }
+      @if (book) {
+        <a href="#por-hacer" class="kpi" [class.warn]="todoCount()">
+          <span class="ic violet"><app-icon name="inbox" /></span>
+          <strong>{{ todoCount() }}</strong><span>pendientes por hacer</span>
+        </a>
+      }
+      @if (d.invoiceIssues && auth.can('billing')) {
+        <a routerLink="/panel/caja" [queryParams]="{ estado: 'ERROR' }" class="kpi bad">
+          <span class="ic red"><app-icon name="alert" /></span>
+          <strong>{{ d.invoiceIssues }}</strong><span>comprobantes con problema</span>
+        </a>
+      }
+    </div>
+
+    <!-- Hoy en la clínica -->
+    <section class="sheet today-sheet">
+      <header class="sh">
+        <h2><app-icon name="clock" /> {{ focusTitle() }}</h2>
+        @if (nextUp(); as n) {
+          <p class="next-pill" [class.live]="n.live">
+            <i></i><span>{{ n.live ? 'En consulta' : focus()?.today ? 'Siguiente' : 'Primer paciente' }}: <b>{{ n.a.patient.firstName }} {{ n.a.patient.lastName }}</b> · {{ n.start }}</span>
+          </p>
+        }
+      </header>
+      @if (!board().length) {
+        <p class="empty-row"><app-icon name="cal-check" [size]="20" /> {{ dentist ? 'No tienes citas programadas en los próximos días.' : 'No hay citas para hoy.' }}</p>
+      } @else {
+        <div class="board" [class.single]="board().length === 1" [style.--cols]="board().length">
+          @for (col of board(); track col.dentist.id) {
+            <div class="lane">
+              <div class="lane-head" [class.self]="dentist" [style.--c]="col.dentist.color">
+                <span class="av" [style.background]="col.dentist.color">{{ ini(col.dentist.firstName, col.dentist.lastName) }}</span>
+                <div><strong>{{ col.dentist.firstName }} {{ col.dentist.lastName }}</strong><span>{{ col.total }} {{ col.total === 1 ? 'cita' : 'citas' }}</span></div>
+              </div>
+              <ol class="cards">
+                @for (x of col.items; track x.a.id) {
+                  <li>
+                    <button type="button" class="card" [class.live]="x.live" [class.next]="x.next" [class.past]="x.past" [class]="'st-' + x.a.status" (click)="drawer.set({ id: x.a.id })">
+                      <span class="t"><b>{{ x.start }}</b><small>{{ x.end }}</small></span>
+                      <app-avatar class="pa" [patientId]="x.a.patient.id" [photo]="x.a.patient.photo" [first]="x.a.patient.firstName" [last]="x.a.patient.lastName" [size]="38" />
+                      <span class="info">
+                        <strong>{{ x.a.patient.firstName }} {{ x.a.patient.lastName }}</strong>
+                        <span>{{ x.a.service?.name ?? 'Consulta' }}</span>
+                      </span>
+                      <span class="status" [class]="appt[x.a.status].tone"><app-icon [name]="apptIcon[x.a.status]" [size]="12" />{{ x.live ? 'En consulta' : x.a.arrivedAt && x.a.status !== 'COMPLETED' ? 'En sala' : appt[x.a.status].label }}</span>
+                    </button>
+                  </li>
+                }
+              </ol>
+            </div>
+          }
+        </div>
+      }
+      @if (!book && nextDays().length) {
+        <div class="days-head"><h3>Próximos días</h3><a routerLink="/panel/agenda" [queryParams]="{ vista: 'semana' }">Ver semana en la agenda <app-icon name="arrow" [size]="14" /></a></div>
+        <ol class="days">
+          @for (x of nextDays(); track x.date) {
+            <li>
+              <a [routerLink]="['/panel/agenda']" [queryParams]="{ vista: 'dia', fecha: x.date }" [class.free]="!x.count" [class.on]="!focus()?.today && focus()?.date === x.date">
+                <span class="dw">{{ x.dow }}</span><b>{{ x.day }}</b>
+                <span class="cnt">{{ x.count ? x.count + (x.count === 1 ? ' cita' : ' citas') : 'Libre' }}</span>
+                @if (x.count) { <i class="load"><i [style.width.%]="(x.count / maxDay()) * 100"></i></i><small>{{ x.range }}</small> }
+              </a>
+            </li>
+          }
+        </ol>
+      }
+    </section>
+
+    <!-- Gráficos (administración) -->
+    @if (report(); as r) {
+      <div class="charts">
+        <section class="sheet span2">
+          <header class="sh"><h2><app-icon name="chart" /> Citas por día y estado</h2><span class="muted">últimos 30 días · {{ r.totals.appointments }} citas</span></header>
+          <app-columns [data]="perDay()" [series]="series" [height]="210" />
+        </section>
+        <section class="sheet">
+          <header class="sh"><h2><app-icon name="cal-check" /> Estado de las citas</h2><span class="muted">30 días</span></header>
+          <app-segbar [parts]="statusParts()" />
+          <dl class="mini">
+            <div><dt>Inasistencia</dt><dd>{{ (r.totals.noShowRate * 100).toFixed(1) }} %</dd></div>
+            <div><dt>Cancelación</dt><dd>{{ (r.totals.cancelRate * 100).toFixed(1) }} %</dd></div>
+            <div><dt>Pacientes nuevos</dt><dd>{{ r.totals.newPatients }}</dd></div>
+          </dl>
+        </section>
+        <section class="sheet span2">
+          <header class="sh"><h2><app-icon name="money" /> Ingresos cobrados</h2><span class="muted">{{ money(r.totals.income) }} en 30 días · ticket promedio {{ money(r.totals.avgTicket) }}</span></header>
+          <app-line [data]="incomeDaily()" color="#257de0" prefix="S/ " [height]="190" />
+        </section>
+        <section class="sheet">
+          <header class="sh"><h2><app-icon name="users" /> Ingresos por odontólogo</h2></header>
+          <app-bars [rows]="dentistRows()" [money]="true" />
+          <a class="more" routerLink="/panel/reportes">Ver reportes detallados <app-icon name="arrow" [size]="14" /></a>
+        </section>
+      </div>
+    }
+
+    <!-- Por hacer (recepción): todo lo que espera a alguien, en un solo lugar -->
+    @if (todoCount()) {
+      <section class="sheet todo" id="por-hacer">
+        <header class="sh"><h2><app-icon name="inbox" /> Por hacer <span class="count">{{ todoCount() }}</span></h2><span class="muted">de lo más urgente a lo menos</span></header>
+        <ul class="tasks">
+          @for (a of d.todo.changes; track a.id) {
+            <li class="t-warn">
+              <span class="tag">Pidió cambio</span>
+              <span class="who"><app-avatar [patientId]="a.patient.id" [photo]="a.patient.photo" [first]="a.patient.firstName" [last]="a.patient.lastName" [size]="34" /><span><strong>{{ a.patient.firstName }} {{ a.patient.lastName }}</strong><small>Cita pagada del {{ day(a.startsAt) }}, {{ time(a.startsAt) }} · quiere reprogramar o cancelar</small></span></span>
+              <span class="acts">
+                @if (auth.can('chat')) { <a class="icon-btn" routerLink="/panel/whatsapp" title="Abrir chat"><app-icon name="chat" [size]="16" /></a> }
+                <button class="btn sm" type="button" (click)="drawer.set({ id: a.id })">Resolver</button>
+              </span>
+            </li>
+          }
+          @for (a of urgentUnpaid(); track a.id) {
+            <li [class.t-warn]="soon(a)">
+              <span class="tag">Por cobrar</span>
+              <span class="who"><app-avatar [patientId]="a.patient.id" [photo]="a.patient.photo" [first]="a.patient.firstName" [last]="a.patient.lastName" [size]="34" /><span><strong>{{ a.patient.firstName }} {{ a.patient.lastName }}</strong><small>{{ day(a.startsAt) }}, {{ time(a.startsAt) }} · {{ a.service?.name ?? 'Consulta' }}@if (a.service) { · {{ money(a.service.price) }}}@if (a.patientConfirmedAt) { · confirmó que viene}</small></span></span>
+              <span class="acts">
+                @if (a.patient.phone) { <a class="icon-btn" [href]="wa(a.patient.phone)" target="_blank" rel="noopener" title="Escribir por WhatsApp"><app-icon name="chat" [size]="16" /></a> }
+                <button class="icon-btn danger" type="button" [disabled]="busy() === a.id" (click)="cancel(a)" title="Cancelar cita"><app-icon name="x" [size]="16" /></button>
+                <button class="btn gum sm" type="button" (click)="drawer.set({ id: a.id })">Cobrar</button>
+              </span>
+            </li>
+          }
+          @if (laterUnpaid()) {
+            <li class="more-row"><span></span><span class="muted">{{ laterUnpaid() }} citas más adelante también esperan pago: se cobran cuando el paciente envíe su voucher.</span><span class="acts"><a class="btn ghost sm" routerLink="/panel/agenda" [queryParams]="{ estado: 'PENDING' }">Ver en la agenda</a></span></li>
+          }
+          @for (f of d.todo.followUps; track f.id) {
+            <li>
+              <span class="tag ctl">Control</span>
+              <span class="who"><app-avatar [patientId]="f.patient.id" [photo]="f.patient.photo" [first]="f.patient.firstName" [last]="f.patient.lastName" [size]="34" /><span><strong>{{ f.patient.firstName }} {{ f.patient.lastName }}</strong><small>{{ f.service?.name ?? 'Control' }} con Dr(a). {{ f.dentist.lastName }} · {{ dueLabel(f.dueDate) }}</small></span></span>
+              <span class="acts">
+                @if (f.patient.phone) { <a class="icon-btn" [href]="wa(f.patient.phone)" target="_blank" rel="noopener" title="Escribir por WhatsApp"><app-icon name="chat" [size]="16" /></a> }
+                <button class="icon-btn" type="button" (click)="dismiss(f.id)" title="Descartar"><app-icon name="x" [size]="16" /></button>
+                <button class="btn sm" type="button" (click)="bookFollowUp(f)">Agendar</button>
+              </span>
+            </li>
+          }
+          @if (d.todo.noInvoice.length > 3) {
+            <li>
+              <span class="tag inv">Sin boleta</span>
+              <span class="who"><span class="av-web inv"><app-icon name="receipt" [size]="16" /></span><span><strong>{{ d.todo.noInvoice.length }} cobros sin comprobante</strong><small>Se emiten con los datos de cada paciente: boleta con su DNI, por el monto que pagó.</small></span></span>
+              <span class="acts"><button class="btn sm" type="button" [disabled]="busy() === -1" (click)="invoiceAll()">{{ busy() === -1 ? 'Emitiendo…' : 'Emitir todas' }}</button></span>
+            </li>
+          } @else {
+          @for (a of d.todo.noInvoice; track a.id) {
+            <li>
+              <span class="tag inv">Sin boleta</span>
+              <span class="who"><app-avatar [patientId]="a.patient.id" [photo]="a.patient.photo" [first]="a.patient.firstName" [last]="a.patient.lastName" [size]="34" /><span><strong>{{ a.patient.firstName }} {{ a.patient.lastName }}</strong><small>Pagó {{ money(a.paidAmount!) }} el {{ day(a.paidAt!) }} · falta el comprobante</small></span></span>
+              <span class="acts"><button class="btn sm" type="button" [disabled]="busy() === a.id" (click)="invoice(a)">Emitir boleta</button></span>
+            </li>
+          }
+          }
+          @for (m of d.todo.messages; track m.id) {
+            <li>
+              <span class="tag web">Web · {{ m.topic }}</span>
+              <span class="who"><span class="av-web"><app-icon name="mail" [size]="16" /></span><span><strong>{{ m.name }}</strong><small class="clip">{{ m.body }}</small></span></span>
+              <span class="acts">
+                @if (m.phone) { <a class="icon-btn" [href]="wa(m.phone)" target="_blank" rel="noopener" title="Escribir por WhatsApp"><app-icon name="chat" [size]="16" /></a> }
+                <button class="icon-btn" type="button" (click)="readMsg(m.id)" title="Marcar atendido"><app-icon name="check" [size]="16" /></button>
+                @if (m.topic !== 'reclamo') { <button class="btn sm" type="button" (click)="drawer.set({ messageId: m.id, notes: m.body })">Agendar</button> }
+              </span>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  }
+</div>
+
+@if (drawer(); as start) {
+  <app-appointment-modal [start]="start" [services]="services()" [dentists]="dentists()" (closed)="drawer.set(null); $event && load()" />
+}
