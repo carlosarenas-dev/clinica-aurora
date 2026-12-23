@@ -63,10 +63,15 @@ export class Auth {
   }
 }
 
+/** Carpeta donde está publicada la web («/» o, por ejemplo, «/proyectos/aurora/»). */
+const BASE = new URL('.', document.baseURI).pathname;
+
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(Auth);
   const token = auth.token();
-  const r = token && req.url.startsWith('/api/') ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req;
+  const r = req.url.startsWith('/api/')
+    ? req.clone({ url: BASE + req.url.slice(1), setHeaders: token ? { Authorization: `Bearer ${token}` } : {} })
+    : req;
   return next(r).pipe(
     catchError((e) => {
       if (e.status === 401 && token) auth.signOut();

@@ -27,7 +27,7 @@ import { WhatsappModule } from './whatsapp/whatsapp.module.js';
       refreshToken: false,
     }),
     AuthorizationModule.forRoot(),
-    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }]),
+    ThrottlerModule.forRoot([{ ttl: 60_000, limit: Number(process.env.RATE_LIMIT) || 120 }]),
     EventEmitterModule.forRoot(),
     ScheduleModule.forRoot(),
     PrismaModule,

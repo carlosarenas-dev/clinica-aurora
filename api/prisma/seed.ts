@@ -1,6 +1,6 @@
 /**
  * Datos de demostración de una clínica ficticia.
- * Uso: npx prisma db seed   (usuario admin: admin@clinica.test / Admin12345)
+ * Uso: npx prisma db seed   (usuario admin: admin@clinica.test / Admin12345; con DEMO=1 la clave es «admin»)
  */
 import 'dotenv/config';
 import { PasswordHasher } from '@nestjs/authentication';
@@ -36,7 +36,7 @@ async function main() {
     await prisma.invoiceSeries.upsert({ where: { series }, update: {}, create: { type, series } });
   }
 
-  const pass = await hasher.hash('Admin12345');
+  const pass = await hasher.hash(process.env.DEMO === '1' ? 'admin' : 'Admin12345');
   const staff = [
     { email: 'admin@clinica.test', firstName: 'Lucía', lastName: 'Paredes', role: 'ADMIN' as const },
     { email: 'drmendoza@clinica.test', firstName: 'Andrés', lastName: 'Mendoza', role: 'DENTIST' as const, specialty: 'Ortodoncia', color: '#3b6fd8', license: 'COP 21457 · RNE 1893',

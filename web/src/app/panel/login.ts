@@ -25,13 +25,17 @@ import { errorMessage } from '../core/format';
       <section class="form-side">
         <form (ngSubmit)="submit()" class="card">
           <h2>Ingresar</h2>
-          <label class="field"><span>Correo</span><input type="email" name="email" [(ngModel)]="email" required autocomplete="username" /></label>
+          <label class="field"><span>{{ demo ? 'Usuario' : 'Correo' }}</span><input [type]="demo ? 'text' : 'email'" autocapitalize="none" name="email" [(ngModel)]="email" required autocomplete="username" /></label>
           <label class="field"><span>Contraseña</span><input type="password" name="password" [(ngModel)]="password" required autocomplete="current-password" /></label>
           @if (error()) {
             <p class="error-text">{{ error() }}</p>
           }
           <button class="btn" type="submit" [disabled]="busy()">{{ busy() ? 'Ingresando…' : 'Ingresar' }}</button>
-          <p class="demo">Demo: admin&#64;clinica.test, recepcion&#64;clinica.test, drarojas&#64;clinica.test o drmendoza&#64;clinica.test · clave Admin12345</p>
+          @if (demo) {
+            <p class="demo">Demo: usuario <b>admin</b>, contraseña <b>admin</b></p>
+          } @else {
+            <p class="demo">Demo: admin&#64;clinica.test, recepcion&#64;clinica.test, drarojas&#64;clinica.test o drmendoza&#64;clinica.test · clave Admin12345</p>
+          }
         </form>
       </section>
     </main>
@@ -58,6 +62,8 @@ import { errorMessage } from '../core/format';
 export class Login {
   private readonly auth = inject(Auth);
   private readonly router = inject(Router);
+  /** La demo pública se marca con <meta name="demo"> al publicarla. */
+  readonly demo = !!document.querySelector('meta[name="demo"]');
   email = '';
   password = '';
   readonly busy = signal(false);
